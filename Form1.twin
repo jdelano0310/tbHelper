@@ -44,12 +44,12 @@ Class Form1
         ' populates the image type resources needed by the app depending on running in the IDE or as EXE
         LoadImages()
         
-        WriteToDebugLogFile " Main form load: asking for resFolderClosed (" & resFolderClosed & ") and resFolderOpen (" & resFolderOpen & ")"
+       'WriteToDebugLogFile " Main form load: asking for resFolderClosed (" & resFolderClosed & ") and resFolderOpen (" & resFolderOpen & ")"
         
         Set FolderList.FolderClosedIcon = GetImageStd(resFolderClosed)
         Set FolderList.FolderOpenIcon = GetImageStd(resFolderOpen)
                
-        Me.Caption = "tBHelper (RC2 Feb 2026)"
+        Me.Caption = "tBHelper (RC3.1 Dec 2026)"
         
         'EnumerateAllResources
         
@@ -172,7 +172,7 @@ Class Form1
         Set activeTypeFilters = Nothing
         
         'WriteToDebugLogFile "form1 closed"
-        WriteToDebugLogFile "CLOSE" ' this tells the procedure to close the debug log file 
+       'WriteToDebugLogFile "CLOSE" ' this tells the procedure to close the debug log file 
         
         Set fso = Nothing
         
@@ -268,11 +268,14 @@ Class Form1
                 'WriteToDebugLogFile "Update btnDownlod to say 'Check for new version'"
                 SetDownloadButtonToCheckForVersion
                 
-                ' if the option to auto unzip the file is selected, check to make sure the files in the tB folder are the new version
+                ' if the option to auto unzip the file is selected, re-read the tB folder to make sure its files are the new version
                 ' before changing the version info on the form
-                If tbHelperSettings.PostDownloadAction = 3 And GetTBVersionInFolder(txttBFolderLocation.Text) = chgLogs.LatestVersion Then
-                    lblCurrentTBVersion.Caption = InstalledVersion & chgLogs.LatestVersion
-                    lblCurrentTBVersion.Visible = True
+                If tbHelperSettings.PostDownloadAction = 3 Then
+                    tbHelperSettings.twinBASICFolder.Refresh
+                    If tbHelperSettings.twinBASICFolder.tBVersion = chgLogs.LatestVersion Then
+                        lblCurrentTBVersion.Caption = InstalledVersion & chgLogs.LatestVersion
+                        lblCurrentTBVersion.Visible = True
+                    End If
                 End If
             End If
             
@@ -1032,7 +1035,7 @@ Class Form1
             tfName = UCase("tf" & Replace(clType, " ", "_"))
             For Each ctrl In Me.Controls
                 If UCase(ctrl.name) = tfName Then
-                    WriteToDebugLogFile ctrl.name & " enabled and activated via SetInitialTypeFilters"
+                   'WriteToDebugLogFile ctrl.name & " enabled and activated via SetInitialTypeFilters"
                     ctrl.enabled = True
                     
                 End If
@@ -1147,7 +1150,8 @@ Class Form1
         FlushRedraws
         DoEvents()
                 
-        ConfigureCustomButton btnDeleteLog, "Delete Log", &HA2640C, vbWhite, App.Path & "\delete.png", 20, False, False
+        'ConfigureCustomButton btnDeleteLog, "Delete Log", &HA2640C, vbWhite, App.Path & "\delete.png", 20, False, False
+        ConfigureCustomButton btnDeleteLog, "Delete Log", &HA2640C, vbWhite, resDelete, 20, False, False
         
         SetupActivityLog
         HideDateList()
@@ -1398,8 +1402,8 @@ Class Form1
 
     Private Sub SetupRevertViewButtons()
                 
-        ConfigureCustomButton btnReverttB, "Revert tB", CUST_BTN_BCOLOR, vbWhite, App.Path & "\revert.png", 20, False, False
-        ConfigureCustomButton btnGetVersionsFromGitHub, "Get Versions From GitHub", CUST_BTN_BCOLOR, vbWhite, App.Path & "\download.png", 20, True, False
+        ConfigureCustomButton btnReverttB, "Revert tB", CUST_BTN_BCOLOR, vbWhite, resRevert, 20, False, False
+        ConfigureCustomButton btnGetVersionsFromGitHub, "Get Versions From GitHub", CUST_BTN_BCOLOR, vbWhite, resDownload, 20, True, False
         
     End Sub
     
@@ -1929,12 +1933,12 @@ Class Form1
             
             If InStr(lblSelectFolderTitle.Caption, "download") > 0 Then
                 Set txtBox = txtDownloadFolder
-                Dim newFolder As clsSettingsFolder
+                Dim newFolder As New clsSettingsFolder
                 newFolder.Path = FolderList.Path
                 tbHelperSettings.DownloadFolder = newFolder
 
             Else
-                If Val(GetTBVersionInFolder(FolderList.Path & "\")) = 0 Then
+                If GetTBVersionInFolder(FolderList.Path) = 0 Then
                     ' twinBASIC is not in the selected location
                     MessageBox("The folder chosen, [font color=vbBlue]'" & FolderList.Path & "' [/font][b]does not contain twinBASIC[/b].", "error", "Invalid twinBASIC folder selection")
                     Exit Sub

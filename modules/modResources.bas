@@ -41,25 +41,25 @@ End Sub
 Private Sub LoadImagesFromDisk()
     'WriteToDebugLogFile "    LoadImagesFromDisk"
     Dim base As String
-    base = App.Path & "\"
+    base = App.Path & "\Resources\"
 
-    AddImage resBinoculars, LoadGDIPlusBitmapFromFile(base & "binoculars.png")
-    AddImage resDelete, LoadGDIPlusBitmapFromFile(base & "delete.png")
-    AddImage resDownload, LoadGDIPlusBitmapFromFile(base & "download.png")
-    AddImage resError, LoadGDIPlusBitmapFromFile(base & "error.png")
-    AddImage resFolder, LoadGDIPlusBitmapFromFile(base & "folder.png")
-    AddImage resInfo, LoadGDIPlusBitmapFromFile(base & "info.png")
-    AddImage resLogHistory, LoadGDIPlusBitmapFromFile(base & "logHistory.png")
-    AddImage resLogHistoryPanelIcon, LoadGDIPlusBitmapFromFile(base & "logHistorypanel icon.png")
-    AddImage resMessageBox, LoadGDIPlusBitmapFromFile(base & "messagebox.png")
-    AddImage resQuestion, LoadGDIPlusBitmapFromFile(base & "question.png")
-    AddImage resRevert, LoadGDIPlusBitmapFromFile(base & "revert.png")
-    AddImage resRevertPanelIcon, LoadGDIPlusBitmapFromFile(base & "revert panel icon.png")
-    AddImage resSuccess, LoadGDIPlusBitmapFromFile(base & "success.png")
-    AddImage resWarning, LoadGDIPlusBitmapFromFile(base & "warning.png")
-    AddImage resFolderClosed, LoadGDIPlusBitmapFromFile(base & "folder_closed.ico")
-    AddImage resFolderOpen, LoadGDIPlusBitmapFromFile(base & "folder_open.ico")
-    AddImage resBlackFolder, LoadGDIPlusBitmapFromFile(base & "black_folder_open.ico")
+    AddImage resBinoculars, LoadGDIPlusBitmapFromFile(base & "png\binoculars.png")
+    AddImage resDelete, LoadGDIPlusBitmapFromFile(base & "png\delete.png")
+    AddImage resDownload, LoadGDIPlusBitmapFromFile(base & "png\download.png")
+    AddImage resError, LoadGDIPlusBitmapFromFile(base & "png\error.png")
+    AddImage resFolder, LoadGDIPlusBitmapFromFile(base & "png\folder.png")
+    AddImage resInfo, LoadGDIPlusBitmapFromFile(base & "png\info.png")
+    AddImage resLogHistory, LoadGDIPlusBitmapFromFile(base & "png\logHistory.png")
+    AddImage resLogHistoryPanelIcon, LoadGDIPlusBitmapFromFile(base & "png\logHistorypanel icon.png")
+    AddImage resMessageBox, LoadGDIPlusBitmapFromFile(base & "png\messagebox.png")
+    AddImage resQuestion, LoadGDIPlusBitmapFromFile(base & "png\question.png")
+    AddImage resRevert, LoadGDIPlusBitmapFromFile(base & "png\revert.png")
+    AddImage resRevertPanelIcon, LoadGDIPlusBitmapFromFile(base & "png\revert panel icon.png")
+    AddImage resSuccess, LoadGDIPlusBitmapFromFile(base & "png\success.png")
+    AddImage resWarning, LoadGDIPlusBitmapFromFile(base & "png\warning.png")
+    AddImage resFolderClosed, LoadGDIPlusBitmapFromFile(base & "icon\folder_closed.ico")
+    AddImage resFolderOpen, LoadGDIPlusBitmapFromFile(base & "icon\folder_open.ico")
+    AddImage resBlackFolder, LoadGDIPlusBitmapFromFile(base & "icon\black_folder_open.ico")
 End Sub
 
 Private Function LoadGDIPlusBitmapFromFile(path As String) As LongPtr
@@ -272,8 +272,8 @@ Private Function GpBitmapToStdPicture(gpBmp As LongPtr) As StdPicture
     With pd
         .cbSizeofstruct = Len(pd)
         .picType = vbPicTypeBitmap
-        .hImage = hBmp
-        .hPalette = 0
+        .hbitmap = hBmp
+        .hpal = 0
     End With
 
     'WriteToDebugLogFile "  GpBitmapToStdPicture: calling OleCreatePictureIndirect "

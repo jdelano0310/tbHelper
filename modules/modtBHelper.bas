@@ -109,29 +109,32 @@ Public chgLogs As New colChangeLogItems
 Public githubReleasesURL As String = "https://github.com/twinbasic/twinbasic/releases"
 Public activityLog As ucActivityLog
 
-Public Function GetTBVersionInFolder(tBFolder As String) As String
+Public Function GetTBVersionInFolder(ByVal tBFolder As String) As Integer
 
-    'WriteToDebugLogFile("GetCurrentTBVersion " & tBFolder)
-    ' attempt to find the version number of twinBasic in use
-    Dim fileWithVersionInfo As String = tBFolder & "ide\build.js"
+    ' the single place that reads the twinBASIC version from <tBFolder>\ide\build.js
+    ' used directly by Form1 and by clsSettingsFolder (GettwinBASICVersion)
+    ' returns 0 when the folder/file is missing or no version marker is found
+    Dim fileWithVersionInfo As String
     Dim versionIndicator As String = "BETA"
     Dim fileContents As String
-    Dim tempString As String
+    Dim markerPos As Long
     
-    If Not fso.FileExists(fileWithVersionInfo) Then
-        'GetCurrentTBVersion = "Not found"
-        GetTBVersionInFolder = 0
-        Exit Function
-    End If
+    If Len(tBFolder) = 0 Then Exit Function
+    
+    ' accept the folder with or without a trailing backslash
+    If Right$(tBFolder, 1) <> "\" Then tBFolder = tBFolder & "\"
+    fileWithVersionInfo = tBFolder & "ide\build.js"
+    
+    If Not fso.FileExists(fileWithVersionInfo) Then Exit Function
         
     ' open the file designated as the one with the version number
     fileContents = fsoFileRead(fileWithVersionInfo)
     
-    ' parse the text for the version number
-    tempString = Mid(fileContents, InStr(fileContents, versionIndicator))
-    GetTBVersionInFolder = Mid(tempString, Len(versionIndicator) + 1, 4)
-        
-    'WriteToDebugLogFile("Exit GetCurrentTBVersion")
+    ' parse the text for the version number (the 4 characters following the indicator)
+    markerPos = InStr(fileContents, versionIndicator)
+    If markerPos = 0 Then Exit Function
+    
+    GetTBVersionInFolder = CInt(Val(Mid$(fileContents, markerPos + Len(versionIndicator) + 1, 4)))
     
 End Function
 

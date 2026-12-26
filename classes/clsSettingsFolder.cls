@@ -83,30 +83,16 @@ End Sub
 
 Private Function GettwinBASICVersion() As Integer
 
-    'WriteToDebugLogFile("GetCurrentTBVersion " & _path)
-    ' attempt to find the version number of twinBasic in use
-    Dim fileWithVersionInfo As String = _path & "\ide\build.js"
-    Dim versionIndicator As String = "BETA"
-    Dim fileContents As String
-    Dim tempString As String
-    
-    fileWithVersionInfo = Replace(fileWithVersionInfo, "\\", "\") ' make sure there are just single forward slashes in the path
-    
-    If Not fso.FileExists(fileWithVersionInfo) Then
-        _tBVersion = 0
-        GettwinBASICVersion = 0
-        _isValid = False
-        'WriteToDebugLogFile("Exit GetCurrentTBVersion with version 0")
-        Exit Function
-    End If
-        
-    ' open the file designated as the one with the version number
-    fileContents = fsoFileRead(fileWithVersionInfo)
-    
-    ' parse the text for the version number
-    tempString = Mid(fileContents, InStr(fileContents, versionIndicator))
-    GettwinBASICVersion = Mid(tempString, Len(versionIndicator) + 1, 4)
-    _tBVersion = GettwinBASICVersion
-    'WriteToDebugLogFile("Exit GetCurrentTBVersion with version " & _tBVersion)
+    ' reads the version with the shared helper in modtBHelper and caches it for the tBVersion property
+    _tBVersion = GetTBVersionInFolder(_path)
+    GettwinBASICVersion = _tBVersion
     
 End Function
+
+Public Sub Refresh()
+
+    ' re-reads the folder, e.g. after a newer twinBASIC version has been unzipped into it,
+    ' so IsValid, InvalidReason and tBVersion reflect what is on disk now
+    ValidatePath
+    
+End Sub
