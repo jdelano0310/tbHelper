@@ -114,9 +114,15 @@ Public Function LoadLog() As Boolean
         
     LogLines = Split(LogFileContents, vbCrLf)
     
+    Dim logLineNumber As Integer = 0
+    Dim errorOccured As Boolean = False
+    
     For Each LogLine In LogLines
         
         If Len(LogLine) < 10 Then Exit For
+        logLineNumber += 1
+        
+        On Error GoTo errorOccuredSwitch
         
         Set historyLogItem = New clsHistoryLogItem
         historyLogItem.LogCLI = New clsChangeLogItem
@@ -163,10 +169,12 @@ Public Function LoadLog() As Boolean
                 
             End If
             
+            returnToLoop:
             Me.Add historyLogItem
         End If
                 
         Set historyLogItem = Nothing
+        On Error GoTo 0
     Next LogLine
     
     ' include the last date encountered
@@ -176,6 +184,15 @@ Public Function LoadLog() As Boolean
     
     Return True
     
+    Exit Function
+    errorOccuredSwitch:
+        errorOccured = True
+        historyLogItem.LogDateTime = Now
+        historyLogItem.LogMessage = "*** log line:" & CStr(logLineNumber) & " #unable to display ***"
+        historyLogItem.LogCLI.tBVersion = 0
+        historyLogItem.LogCLI.Type = "XXX"
+        historyLogItem.LogCLI.Notes = "XXX"
+        GoTo returnToLoop
 End Function
 
 Public Function SearchLog() As Boolean
