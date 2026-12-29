@@ -49,7 +49,7 @@ Class Form1
         Set FolderList.FolderClosedIcon = GetImageStd(resFolderClosed)
         Set FolderList.FolderOpenIcon = GetImageStd(resFolderOpen)
                
-        Me.Caption = "tBHelper (RC3.1.1 Dec 2026)"
+        Me.Caption = "tBHelper (RC3.1.2 Dec 2026)"
         
         'EnumerateAllResources
         

@@ -225,15 +225,24 @@ Public Function GetNewerReleasedVersions(folderVersion As Integer, Optional isDu
         Set httpReq = Nothing
     End If
 
-    Dim tagText As String
+    Dim tagTextBETA As String
+    Dim tagTextIDEBETA As String
+    Dim latestBETAVersion As Integer
+    Dim latestIDEBETAVersion As Integer
     Dim latesttBVersion As Integer
     
-    tagText = GetTagText("h2", "twinBASIC BETA")
-    latesttBVersion = GetVersionNumber(tagText)
+    ' 12-29-26 The title of BETAs on GtiHub changed from twinBASIC BETA to twinBASIC IDE BETA
+    ' leaving the first check to ensure if/when it returns to the previous title it'll still be found
+    tagTextBETA = GetTagText("h2", "twinBASIC BETA")
+    tagTextIDEBETA = GetTagText("h2", "twinBASIC IDE BETA")
+    latestBETAVersion = GetVersionNumber(tagTextBETA)
+    latestIDEBETAVersion = GetVersionNumber(tagTextIDEBETA)
     
-    _latestVersion = CInt(latesttBVersion)
+    latesttBVersion = IIf(latestIDEBETAVersion > latestBETAVersion, latestIDEBETAVersion, latestBETAVersion)
     
-    If CInt(latesttBVersion) <= folderVersion Then
+    _latestVersion = latesttBVersion
+    
+    If _latestVersion <= folderVersion Then
         _versionCheckResult = "Latest version already installed"
         
         ' why treat the form load, look for a new version, different from clicking the button?
@@ -247,7 +256,7 @@ Public Function GetNewerReleasedVersions(folderVersion As Integer, Optional isDu
         Exit Function
     Else
         ' how many versions have been released since the current installed version
-        _tBVersionGap = CInt(latesttBVersion) - folderVersion
+        _tBVersionGap = _latestVersion - folderVersion
     End If
     
     On Error Resume Next
